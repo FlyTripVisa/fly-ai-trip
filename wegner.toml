@@ -1,0 +1,61 @@
+# ==========================================
+# Wegner Application Deployment Configuration
+# Generated Date: 2026-08-26
+# Project: Next.js Standalone Docker Deployment
+# ==========================================
+
+app = "nextjs-app"
+version = "1.0.0"
+date_created = "2026-08-26"
+primary_region = "sin"
+
+[build]
+  dockerfile = "Dockerfile"
+  builder = "base"
+  target = "runner"
+  context = "."
+
+[env]
+  NODE_ENV = "production"
+  PORT = "8080"
+  HOSTNAME = "0.0.0.0"
+  NEXT_TELEMETRY_DISABLED = "1"
+
+[services]
+  protocol = "tcp"
+  internal_port = 8080
+
+  [[services.ports]]
+    port = 80
+    handlers = ["http"]
+    force_https = true
+
+  [[services.ports]]
+    port = 443
+    handlers = ["tls", "http"]
+
+  [services.concurrency]
+    type = "connections"
+    hard_limit = 250
+    soft_limit = 200
+
+[[services.http_checks]]
+  path = "/api/health"
+  method = "GET"
+  protocol = "http"
+  interval = "30s"
+  timeout = "5s"
+  grace_period = "5s"
+  restart_limit = 3
+
+[resources]
+  cpu = 1
+  memory = "1Gi"
+
+[deploy]
+  strategy = "rolling"
+  max_unavailable = 1
+
+[security]
+  run_as_user = 1001
+  run_as_group = 1001
